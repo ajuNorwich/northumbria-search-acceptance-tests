@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Staging environment runs (base URL in appsettings.Staging.json). -->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <TEST_ENVIRONMENT>Staging</TEST_ENVIRONMENT>
+    </EnvironmentVariables>
+  </RunConfiguration>
+  <NUnit>
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+  </NUnit>
+</RunSettings>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pipeline runs: bundled headless Chromium, more workers on the build agent. -->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <TEST_ENVIRONMENT>CI</TEST_ENVIRONMENT>
+    </EnvironmentVariables>
+  </RunConfiguration>
+  <NUnit>
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+  </NUnit>
+</RunSettings>

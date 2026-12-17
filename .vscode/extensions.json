@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "CucumberOpen.cucumber-official",
+    "ms-playwright.playwright"
+  ]
+}

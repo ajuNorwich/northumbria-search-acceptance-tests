@@ -1,0 +1,9 @@
+bin/
+obj/
+TestResults/
+allure-results/
+allure-report/
+*.user
+.vs/
+.idea/
+*.feature.cs

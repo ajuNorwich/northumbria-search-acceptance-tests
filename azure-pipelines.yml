@@ -1,0 +1,91 @@
+# Acceptance tests for the Northumbria Healthcare public website.
+#   PR / merge to main : @regression scenarios (TC1, TC3, TC5 - fast feedback, quality gate)
+#   Nightly schedule   : every scenario in the @search feature (demo TC9 is skipped)
+# Results: TRX -> Azure DevOps "Tests" tab; Allure HTML report -> pipeline artifact.
+
+trigger:
+  branches:
+    include: [ main ]
+
+pr:
+  branches:
+    include: [ main ]
+
+schedules:
+  - cron: "0 6 * * *"
+    displayName: Nightly regression
+    branches:
+      include: [ main ]
+    always: true
+
+parameters:
+  - name: browser
+    type: string
+    default: chromium
+    values: [ chromium, chrome, firefox, webkit ]
+  - name: environment
+    type: string
+    default: ci
+    values: [ ci, staging ]
+
+variables:
+  buildConfiguration: Release
+  project: src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj
+  outputDir: src/Northumbria.AcceptanceTests/bin/$(buildConfiguration)/net8.0
+  TestSettings__Browser: ${{ parameters.browser }}
+  ${{ if eq(variables['Build.Reason'], 'Schedule') }}:
+    testCategory: search
+  ${{ else }}:
+    testCategory: regression
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 8 SDK
+    inputs:
+      packageType: sdk
+      version: 8.x
+
+  - script: dotnet build $(project) -c $(buildConfiguration)
+    displayName: Restore and build
+
+  - script: pwsh $(outputDir)/playwright.ps1 install --with-deps ${{ parameters.browser }}
+    displayName: Install Playwright browser
+    condition: ne('${{ parameters.browser }}', 'chrome')
+
+  - script: >
+      dotnet test $(project) -c $(buildConfiguration) --no-build
+      --settings runsettings/${{ parameters.environment }}.runsettings
+      --filter "Category=$(testCategory)"
+      --logger "trx;LogFileName=acceptance.trx"
+      --results-directory $(Agent.TempDirectory)/TestResults
+    displayName: Run $(testCategory) tests (${{ parameters.browser }}, ${{ parameters.environment }})
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: "**/*.trx"
+      searchFolder: $(Agent.TempDirectory)/TestResults
+      testRunTitle: Website search - $(testCategory) (${{ parameters.browser }})
+
+  - script: npx --yes allure-commandline generate $(outputDir)/allure-results --clean -o $(Build.ArtifactStagingDirectory)/allure-report
+    displayName: Generate Allure report
+    condition: succeededOrFailed()
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Allure report
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/allure-report
+      artifact: allure-report-${{ parameters.browser }}
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish screenshots and Playwright traces
+    condition: failed()
+    inputs:
+      targetPath: $(outputDir)/TestResults/artifacts
+      artifact: playwright-artifacts-${{ parameters.browser }}

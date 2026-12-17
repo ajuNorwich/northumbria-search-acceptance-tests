@@ -1,0 +1,57 @@
+name: Acceptance tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ chromium, firefox, webkit ]
+    env:
+      TestSettings__Browser: ${{ matrix.browser }}
+      PROJECT: src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj
+      OUTPUT_DIR: src/Northumbria.AcceptanceTests/bin/Release/net8.0
+      # Nightly runs every @search scenario; pushes and PRs run the @regression subset
+      TEST_CATEGORY: ${{ github.event_name == 'schedule' && 'search' || 'regression' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore and build
+        run: dotnet build $PROJECT -c Release
+
+      - name: Install Playwright browser
+        run: pwsh $OUTPUT_DIR/playwright.ps1 install --with-deps ${{ matrix.browser }}
+
+      - name: Run ${{ env.TEST_CATEGORY }} tests
+        run: >
+          dotnet test $PROJECT -c Release --no-build
+          --settings runsettings/ci.runsettings
+          --filter "Category=$TEST_CATEGORY"
+          --logger "trx;LogFileName=acceptance-${{ matrix.browser }}.trx"
+          --results-directory TestResults
+
+      - name: Generate Allure report
+        if: always()
+        run: npx --yes allure-commandline generate $OUTPUT_DIR/allure-results --clean -o allure-report
+
+      - name: Upload results, Allure report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.browser }}
+          path: |
+            TestResults/*.trx
+            allure-report
+            ${{ env.OUTPUT_DIR }}/TestResults/artifacts

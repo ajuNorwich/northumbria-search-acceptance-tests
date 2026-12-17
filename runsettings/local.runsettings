@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local developer runs: real Chrome, fewer workers so the machine stays usable. -->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <TEST_ENVIRONMENT>Local</TEST_ENVIRONMENT>
+    </EnvironmentVariables>
+  </RunConfiguration>
+  <NUnit>
+    <!-- Parallel workers: feature files run side by side (see Support/AssemblyInfo.cs) -->
+    <NumberOfTestWorkers>2</NumberOfTestWorkers>
+  </NUnit>
+</RunSettings>

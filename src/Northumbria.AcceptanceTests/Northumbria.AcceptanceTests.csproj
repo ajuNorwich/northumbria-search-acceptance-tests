@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Northumbria.AcceptanceTests</RootNamespace>
+    <!-- Enforce the naming and style rules in .editorconfig at build time -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Default run settings (environment + worker count) for dotnet test and Test Explorer.
+         Override in CI with: dotnet test -settings ../../runsettings/ci.runsettings -->
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\..\..\runsettings\local.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Browser automation -->
+    <PackageReference Include="Microsoft.Playwright" Version="1.52.0" />
+
+    <!-- BDD: Reqnroll is the maintained successor to SpecFlow; NUnit is the runner underneath -->
+    <PackageReference Include="Reqnroll.NUnit" Version="2.4.1" />
+
+    <!-- Reporting: Allure adapter for Reqnroll (2.12.x supports Reqnroll 2.x; 2.15+ needs Reqnroll 3) -->
+    <PackageReference Include="Allure.Reqnroll" Version="2.12.1" />
+
+    <!-- Test runner -->
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+
+    <!-- Configuration: appsettings.json + per-environment files + environment variables -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="reqnroll.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="allureConfig.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,141 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "install playwright browsers",
+      "type": "shell",
+      "command": "pwsh src/Northumbria.AcceptanceTests/bin/Debug/net8.0/playwright.ps1 install",
+      "dependsOn": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "test: regression (TC1, TC3, TC5)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj",
+        "--filter",
+        "Category=regression"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "test: all scenarios",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test: regression in Chrome (headed, slow - for demo)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj",
+        "--filter",
+        "Category=regression",
+        "--",
+        "NUnit.NumberOfTestWorkers=1"
+      ],
+      "options": {
+        "env": {
+          "TestSettings__Browser": "chrome",
+          "TestSettings__Headless": "false",
+          "TestSettings__SlowMoMs": "400"
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test: all in Chrome (headed) with video recording",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj",
+        "--",
+        "NUnit.NumberOfTestWorkers=1"
+      ],
+      "options": {
+        "env": {
+          "TestSettings__Browser": "chrome",
+          "TestSettings__Headless": "false",
+          "TestSettings__SlowMoMs": "400",
+          "TestSettings__RecordVideo": "true"
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test: demo failure in Chrome (headed) - screenshot + trace",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj",
+        "--filter",
+        "Category=demo",
+        "--",
+        "NUnit.NumberOfTestWorkers=1"
+      ],
+      "options": {
+        "env": {
+          "TestSettings__RunDemoScenarios": "true",
+          "TestSettings__Browser": "chrome",
+          "TestSettings__Headless": "false",
+          "TestSettings__SlowMoMs": "400",
+          "TestSettings__DefaultTimeoutMs": "5000"
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test: regression with CI settings",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/src/Northumbria.AcceptanceTests/Northumbria.AcceptanceTests.csproj",
+        "--filter",
+        "Category=regression",
+        "--settings",
+        "${workspaceFolder}/runsettings/ci.runsettings"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "allure: open report",
+      "type": "shell",
+      "command": "allure serve src/Northumbria.AcceptanceTests/bin/Debug/net8.0/allure-results",
+      "problemMatcher": []
+    }
+  ]
+}
