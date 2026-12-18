@@ -2,14 +2,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Northumbria.AcceptanceTests.Configuration;
 
-/// <summary>
-/// Centralised, strongly typed test settings. Values are layered, last one wins:
-///   1. appsettings.json                      - shared defaults
-///   2. appsettings.{TEST_ENVIRONMENT}.json   - per environment (Local, CI, Staging, Production)
-///   3. Environment variables                 - per run / pipeline, e.g. TestSettings__Browser=firefox
-/// TEST_ENVIRONMENT defaults to "Local". The .runsettings files set it, so choosing a
-/// runsettings file picks the environment, the browser defaults and the worker count together.
-/// </summary>
+
 public sealed class TestSettings
 {
     public const string EnvironmentVariableName = "TEST_ENVIRONMENT";
@@ -29,10 +22,7 @@ public sealed class TestSettings
     public bool RecordVideo { get; init; }
     public string ArtifactsDirectory { get; init; } = "TestResults/artifacts";
 
-    /// <summary>
-    /// Scenarios tagged @demo fail on purpose to show the failure evidence. They are
-    /// skipped unless this is true (TestSettings__RunDemoScenarios=true).
-    /// </summary>
+   
     public bool RunDemoScenarios { get; init; }
 
     private static readonly Lazy<TestSettings> Instance = new(Load, LazyThreadSafetyMode.ExecutionAndPublication);
