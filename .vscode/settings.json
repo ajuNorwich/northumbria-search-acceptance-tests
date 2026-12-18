@@ -1,5 +1,5 @@
 {
-  // Cucumber extension: link Gherkin steps to the C# step definitions (Ctrl+Click, autocomplete)
+  // Cucumber extension: 
   "cucumber.features": [
     "src/**/Features/**/*.feature"
   ],
@@ -7,13 +7,12 @@
     "src/**/StepDefinitions/**/*.cs"
   ],
 
-  // Hide generated/build files from the explorer
+  
   "files.exclude": {
     "**/bin": true,
     "**/obj": true
   },
 
-  // Pick up appsettings and test settings for C# Dev Kit test explorer
   "dotnet.defaultSolution": "NorthumbriaSearch.sln",
   "dotnet.testWindow.useTestingPlatformProtocol": false
 }
