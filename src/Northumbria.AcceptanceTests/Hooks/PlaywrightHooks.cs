@@ -7,14 +7,7 @@ using Reqnroll.BoDi;
 
 namespace Northumbria.AcceptanceTests.Hooks;
 
-/// <summary>
-/// Wires the fixtures into the Reqnroll lifecycle:
-///   * BeforeTestRun / AfterTestRun   - shared browser (BrowserProvider)
-///   * BeforeScenario / AfterScenario - isolated context and page (PlaywrightDriver)
-///   * AfterStep                      - screenshot at the exact step that failed
-/// The IPage is registered in the scenario container, so page objects and step
-/// definitions receive it through constructor injection.
-/// Evidence is attached to both the NUnit/TRX result and the Allure report.
+
 /// </summary>
 [Binding]
 public sealed class PlaywrightHooks(
@@ -42,9 +35,7 @@ public sealed class PlaywrightHooks(
         container.RegisterInstanceAs(driver.Page);
     }
 
-    /// <summary>
-    /// Runs after every step. When a step has just failed, capture the page as it looked
-    /// at that moment, so the screenshot sits next to the failing step in the report.
+    
     /// </summary>
     [AfterStep]
     public async Task CaptureScreenshotOnFailedStepAsync()
