@@ -1,7 +1,4 @@
-# Acceptance tests for the Northumbria Healthcare public website.
-#   PR / merge to main : @regression scenarios (TC1, TC3, TC5 - fast feedback, quality gate)
-#   Nightly schedule   : every scenario in the @search feature (demo TC9 is skipped)
-# Results: TRX -> Azure DevOps "Tests" tab; Allure HTML report -> pipeline artifact.
+
 
 trigger:
   branches:
