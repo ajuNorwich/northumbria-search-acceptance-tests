@@ -3,11 +3,7 @@ using Northumbria.AcceptanceTests.Configuration;
 
 namespace Northumbria.AcceptanceTests.Drivers;
 
-/// <summary>
-/// Run-level fixture: one Playwright instance and one browser process for the whole
-/// test run. Launching a browser is the slowest step, so it is done once and shared.
-/// Thread-safe, because NUnit workers start scenarios in parallel.
-/// </summary>
+
 public static class BrowserProvider
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
