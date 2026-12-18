@@ -3,10 +3,7 @@ using Northumbria.AcceptanceTests.Configuration;
 
 namespace Northumbria.AcceptanceTests.Drivers;
 
-/// <summary>
-/// Launches the browser named in configuration. Keeping this in one place means
-/// cross-browser runs are a pipeline variable, not a code change.
-/// </summary>
+
 public static class BrowserFactory
 {
     public static Task<IBrowser> LaunchAsync(IPlaywright playwright, TestSettings settings)
@@ -24,7 +21,7 @@ public static class BrowserFactory
             {
                 Headless = settings.Headless,
                 SlowMo = settings.SlowMoMs,
-                Channel = "chrome" // the real Google Chrome installed on the machine
+                Channel = "chrome"
             }),
             "firefox" => playwright.Firefox.LaunchAsync(options),
             "webkit" or "safari" => playwright.Webkit.LaunchAsync(options),
