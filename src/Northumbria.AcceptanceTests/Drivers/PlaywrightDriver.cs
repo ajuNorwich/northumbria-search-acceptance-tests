@@ -3,12 +3,7 @@ using Northumbria.AcceptanceTests.Configuration;
 
 namespace Northumbria.AcceptanceTests.Drivers;
 
-/// <summary>
-/// Scenario-level fixture: a fresh BrowserContext (own cookies, storage, cache) and Page
-/// for every scenario, created from the shared browser. Reqnroll creates one instance per
-/// scenario and injects it wherever it is needed, so scenarios are fully isolated and can
-/// run in parallel safely.
-/// </summary>
+
 public sealed class PlaywrightDriver
 {
     private readonly TestSettings _settings = TestSettings.Current;
@@ -31,7 +26,7 @@ public sealed class PlaywrightDriver
 
         if (_settings.RecordVideo)
         {
-            // Playwright's built-in recording: one .webm video per scenario, at the viewport size
+         
             contextOptions.RecordVideoDir = Path.Combine(_settings.ArtifactsDirectory, "videos");
             contextOptions.RecordVideoSize = new RecordVideoSize
             {
@@ -57,10 +52,7 @@ public sealed class PlaywrightDriver
         _page = await _context.NewPageAsync();
     }
 
-    /// <summary>
-    /// Saves a full-page screenshot of the current page and returns its path,
-    /// or null if screenshots are switched off or the page is not available.
-    /// </summary>
+  
     public async Task<string?> CaptureScreenshotAsync(string name)
     {
         if (!_settings.ScreenshotOnFailure || _page is null || _page.IsClosed)
@@ -74,7 +66,7 @@ public sealed class PlaywrightDriver
         return path;
     }
 
-    /// <summary>Stops the scenario and returns the path of the trace, if one was kept.</summary>
+   
     public async Task<ScenarioArtifacts> StopAsync(string scenarioTitle, bool failed)
     {
         var artifacts = new ScenarioArtifacts();
@@ -88,7 +80,7 @@ public sealed class PlaywrightDriver
 
         if (_settings.TraceOnFailure)
         {
-            // Keep the trace only when it is useful.
+         
             artifacts.TracePath = failed
                 ? Path.GetFullPath(Path.Combine(_settings.ArtifactsDirectory, $"{safeName}.trace.zip"))
                 : null;
@@ -96,11 +88,11 @@ public sealed class PlaywrightDriver
         }
 
         var video = _page?.Video;
-        await _context.CloseAsync(); // the video file is finished when the context closes
+        await _context.CloseAsync(); 
 
         if (video is not null)
         {
-            // Give the video the scenario's name instead of Playwright's random one
+           
             var recordedPath = await video.PathAsync();
             var namedPath = Path.Combine(Path.GetDirectoryName(recordedPath)!, $"{safeName}.webm");
             File.Move(recordedPath, namedPath, overwrite: true);
@@ -120,7 +112,7 @@ public sealed class PlaywrightDriver
             safe = safe[..100];
         }
 
-        // Unique suffix so parallel runs of the same outline never overwrite each other.
+      
         return $"{safe}_{Guid.NewGuid().ToString("N")[..8]}";
     }
 }
