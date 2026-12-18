@@ -1,5 +1,5 @@
 # Coding and naming conventions for the solution (standard .NET conventions).
-# Checked in the IDE and, via EnforceCodeStyleInBuild in the .csproj, at build time.
+
 root = true
 
 [*]
