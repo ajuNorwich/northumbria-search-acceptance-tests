@@ -8,7 +8,7 @@ using Reqnroll.BoDi;
 namespace Northumbria.AcceptanceTests.Hooks;
 
 
-/// </summary>
+
 [Binding]
 public sealed class PlaywrightHooks(
     IObjectContainer container,
@@ -36,7 +36,7 @@ public sealed class PlaywrightHooks(
     }
 
     
-    /// </summary>
+
     [AfterStep]
     public async Task CaptureScreenshotOnFailedStepAsync()
     {
@@ -54,7 +54,7 @@ public sealed class PlaywrightHooks(
     {
         var failed = scenarioContext.TestError is not null;
 
-        // Fallback: a failure outside a step (e.g. in a hook) still gets a screenshot.
+
         if (failed && !_failureScreenshotCaptured)
         {
             await CaptureFailureScreenshotAsync("Screenshot at failure");
@@ -75,12 +75,12 @@ public sealed class PlaywrightHooks(
         }
         catch (Exception exception)
         {
-            // Evidence capture must never hide the real failure.
+           
             TestContext.Progress.WriteLine($"Screenshot skipped: {exception.Message}");
         }
     }
 
-    /// <summary>Attaches evidence to both the NUnit/TRX result and the Allure report.</summary>
+  
     private static void Attach(string? path, string name, string mimeType)
     {
         if (path is null || !File.Exists(path))
@@ -96,7 +96,7 @@ public sealed class PlaywrightHooks(
         }
         catch (Exception exception)
         {
-            // Reporting must never fail a test.
+           
             TestContext.Progress.WriteLine($"Allure attachment skipped: {exception.Message}");
         }
     }
